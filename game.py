@@ -19,13 +19,13 @@ class Game:
         pygame.init()
         self.win = pygame.display.set_mode((self.width, self.height))
         pygame.display.set_caption("Genetic Dinosaurs")
-        background_color = (231, 231, 231)
-        self.win.fill(background_color)
+        self.background_color = (231, 231, 231)
         self.background1_x = 0
         self.background2_x = self.width
         self.dinosaur = Dinosaur(self.height)
 
     def draw(self):
+        self.win.fill(self.background_color)
         # background 1
         self.win.blit(floor_image, (self.background1_x, self.height // 2 + self.image_size - 5))
         # background 2
@@ -44,6 +44,11 @@ class Game:
                 if event.type == pygame.QUIT:
                     run = False
 
+            keys = pygame.key.get_pressed()
+            if keys[pygame.K_SPACE]:
+                self.dinosaur.is_jumping = True
+            self.dinosaur.move()
+
             self.background1_x -= 5
             self.background2_x -= 5
             if self.background1_x < - self.width:
@@ -51,7 +56,6 @@ class Game:
             if self.background2_x < - self.width:
                 self.background2_x = self.width
 
-            self.dinosaur.move()
 
             self.draw()
             pygame.display.update()

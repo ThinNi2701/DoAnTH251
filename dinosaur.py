@@ -12,6 +12,8 @@ class Dinosaur:
         self.y = height // 2
         self.image_index = 0
         self.animation_count = 0
+        self.is_jumping = False
+        self.jump_count = 15
 
     def move(self):
         self.animation_count += 1
@@ -20,7 +22,14 @@ class Dinosaur:
             self.image_index += 1
             if self.image_index >= len(dinosaur_images):
                 self.image_index = 0
+        if self.is_jumping:
+            if self.jump_count >= -15:
+                self.y -= (self.jump_count * abs(self.jump_count)) * 0.125
+                self.jump_count -= 1
+            else:
+                self.jump_count = 15
+                self.is_jumping = False
 
     def draw(self, win, height):
         image = dinosaur_images[self.image_index]
-        win.blit(image, (10, height // 2))
+        win.blit(image, (self.x, self.y))
