@@ -1,9 +1,10 @@
 import pygame
 import os
 
-IMAGE_SIZE = 64
+from constants import *
+
 image = pygame.transform.scale(pygame.image.load(os.path.join("assets/CACTUS1.png")),
-                                     (IMAGE_SIZE, IMAGE_SIZE))
+                                                (IMAGE_SIZE, IMAGE_SIZE))
 
 
 class Cactus:
@@ -12,7 +13,7 @@ class Cactus:
         self.y = y
 
     def move(self):
-        self.x -= 10
+        self.x -= CACTUS_SCROLL_SPEED
 
     def draw(self, win):
         win.blit(image, (self.x - IMAGE_SIZE // 2, self.y - IMAGE_SIZE // 2))

@@ -4,14 +4,11 @@ from random import random
 
 from dinosaur import Dinosaur
 from cactus import Cactus
+from constants import *
 
-
-WIDTH = 1300
-HEIGHT = 700
-IMAGE_SIZE = 64
-
+floor_width = 30
 floor_image = pygame.transform.scale(pygame.image.load(os.path.join("assets/floor-1.png")),
-                                     (WIDTH, 30))
+                                     (WIDTH, floor_width))
 
 
 class Game:
@@ -22,15 +19,14 @@ class Game:
         pygame.init()
         self.win = pygame.display.set_mode((self.width, self.height))
         pygame.display.set_caption("Genetic Dinosaurs")
-        self.background_color = (231, 231, 231)
         self.background1_x = 0
         self.background2_x = self.width
-        self.dinosaur = Dinosaur(self.height)
+        self.dinosaur = Dinosaur()
         self.cactus_list = [Cactus(self.width, self.height // 2)]
-        self.cactus_spawn_rate = 0.01
+        self.cactus_spawn_rate = 0.005
 
     def draw(self):
-        self.win.fill(self.background_color)
+        self.win.fill(BACKGROUND_COLOR)
         # background 1
         self.win.blit(floor_image, (self.background1_x, self.height // 2 + self.image_size//2 - 10))
         # background 2
@@ -46,7 +42,7 @@ class Game:
 
         run = True
         while run:
-            clock.tick(60)
+            clock.tick(FPS)
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     run = False
@@ -54,6 +50,10 @@ class Game:
             keys = pygame.key.get_pressed()
             if keys[pygame.K_SPACE]:
                 self.dinosaur.is_jumping = True
+            else:
+                if self.dinosaur.is_jumping and self.dinosaur.jump_count > 0:
+                    self.dinosaur.jump_count = -self.dinosaur.jump_count
+
             self.dinosaur.move()
 
             if random() < self.cactus_spawn_rate:
@@ -64,11 +64,11 @@ class Game:
                 if cactus.y <= 0:
                     del cactus
 
-            if self.dinosaur.collide(self.cactus_list):
-                run = False
+            #if self.dinosaur.collide(self.cactus_list):
+             #   run = False
 
-            self.background1_x -= 5
-            self.background2_x -= 5
+            self.background1_x -= BACKGROUND_SCROLL_SPEED
+            self.background2_x -= BACKGROUND_SCROLL_SPEED
             if self.background1_x < - self.width:
                 self.background1_x = self.width
             if self.background2_x < - self.width:
