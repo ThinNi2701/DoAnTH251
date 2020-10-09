@@ -1,7 +1,10 @@
 import pygame
 import os
+from random import random
 
 from dinosaur import Dinosaur
+from cactus import Cactus
+
 
 WIDTH = 1300
 HEIGHT = 700
@@ -23,15 +26,19 @@ class Game:
         self.background1_x = 0
         self.background2_x = self.width
         self.dinosaur = Dinosaur(self.height)
+        self.cactus_list = [Cactus(self.width, self.height // 2)]
+        self.cactus_spawn_rate = 0.01
 
     def draw(self):
         self.win.fill(self.background_color)
         # background 1
-        self.win.blit(floor_image, (self.background1_x, self.height // 2 + self.image_size - 5))
+        self.win.blit(floor_image, (self.background1_x, self.height // 2 + self.image_size//2 - 10))
         # background 2
-        self.win.blit(floor_image, (self.background2_x, self.height // 2 + self.image_size - 5))
+        self.win.blit(floor_image, (self.background2_x, self.height // 2 + self.image_size//2 - 10))
 
-        self.dinosaur.draw(self.win, self.height)
+        for cactus in self.cactus_list:
+            cactus.draw(self.win)
+        self.dinosaur.draw(self.win)
 
     def play(self):
         pygame.display.update()
@@ -49,13 +56,23 @@ class Game:
                 self.dinosaur.is_jumping = True
             self.dinosaur.move()
 
+            if random() < self.cactus_spawn_rate:
+                self.cactus_list.append(Cactus(self.width, self.height // 2))
+
+            for cactus in self.cactus_list:
+                cactus.move()
+                if cactus.y <= 0:
+                    del cactus
+
+            if self.dinosaur.collide(self.cactus_list):
+                run = False
+
             self.background1_x -= 5
             self.background2_x -= 5
             if self.background1_x < - self.width:
                 self.background1_x = self.width
             if self.background2_x < - self.width:
                 self.background2_x = self.width
-
 
             self.draw()
             pygame.display.update()

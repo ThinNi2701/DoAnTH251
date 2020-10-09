@@ -8,7 +8,7 @@ dinosaur_images = [pygame.transform.scale(pygame.image.load(os.path.join("assets
 
 class Dinosaur:
     def __init__(self, height):
-        self.x = 10
+        self.x = IMAGE_SIZE // 2 + 10
         self.y = height // 2
         self.image_index = 0
         self.animation_count = 0
@@ -30,6 +30,11 @@ class Dinosaur:
                 self.jump_count = 15
                 self.is_jumping = False
 
-    def draw(self, win, height):
+    def collide(self, cactus_list):
+        for cactus in cactus_list:
+            if self.x < cactus.x + IMAGE_SIZE and self.x + IMAGE_SIZE > cactus.x and self.y < cactus.y + IMAGE_SIZE and self.y + IMAGE_SIZE > cactus.y:
+                return True
+
+    def draw(self, win):
         image = dinosaur_images[self.image_index]
-        win.blit(image, (self.x, self.y))
+        win.blit(image, (self.x - IMAGE_SIZE // 2, self.y - IMAGE_SIZE // 2))
