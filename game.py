@@ -27,6 +27,13 @@ class Game:
         self.cactus_spawn_rate = 0.005
         self.score = 0
         self.font = pygame.font.Font("assets/font/pixelmix.ttf", 35)
+        self.generation_count = 1
+
+    def reset(self, dinosaurs):
+        self.dinosaurs = dinosaurs
+        self.cactus_list = [Cactus(self.width, self.height // 2)]
+        self.score = 0
+        self.generation_count += 1
 
     def draw(self):
         self.win.fill(BACKGROUND_COLOR)
@@ -39,11 +46,14 @@ class Game:
             cactus.draw(self.win)
         for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
             dinosaur.draw(self.win)
+
         score_text = self.font.render("Score : " + str(self.score), True, (0, 0, 0))
+        self.win.blit(score_text, (10, 10))
         dinosaurs_left_text = self.font.render("Remaining dinosaurs : " +
                                                str(len([dino for dino in self.dinosaurs if dino.alive])), True, (0, 0, 0))
-        self.win.blit(score_text, (10, 10))
         self.win.blit(dinosaurs_left_text, (10, 60))
+        generation_text = self.font.render("Generation " + str(self.generation_count), True, (0, 0, 0))
+        self.win.blit(generation_text, (10, 110))
 
     def play(self):
         pygame.display.update()
@@ -55,6 +65,7 @@ class Game:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     run = False
+                    return "end"
 
             keys = pygame.key.get_pressed()
             for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
@@ -64,7 +75,7 @@ class Game:
                 #    if dinosaur.is_jumping and dinosaur.jump_count > 0:
                 #        dinosaur.jump_count = -dinosaur.jump_count - 1
 
-                dinosaur.move()
+                dinosaur.move(self.cactus_list)
                 if dinosaur.collide(self.cactus_list):
                     dinosaur.score = self.score
                     dinosaur.alive = False
@@ -90,8 +101,6 @@ class Game:
 
             self.draw()
             pygame.display.update()
-
-        pygame.quit()
 
 
 if __name__ == "__main__":

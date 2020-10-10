@@ -25,7 +25,7 @@ class Dinosaur:
             # genes : jump duration (between 1 and 15 frames), cactus visibility (between 1 and 200)
             self.genes = genes
 
-    def move(self):
+    def move(self, cactus_list):
         # animation
         self.animation_count += 1
         if self.animation_count > 10 // len(self.images):
@@ -48,9 +48,11 @@ class Dinosaur:
             else:
                 self.jump_count = JUMP_COUNT
                 self.is_jumping = False
-        elif random() < 0.005:  # atm jumps randomly
-            self.is_jumping = True
-
+        else:
+            for cactus in cactus_list:
+                if self.x + self.genes[1] < cactus.x + IMAGE_SIZE and self.x + IMAGE_SIZE + self.genes[1] > cactus.x \
+                        and self.y < cactus.y + IMAGE_SIZE and self.y + IMAGE_SIZE > cactus.y:
+                    self.is_jumping = True
 
     def collide(self, cactus_list):
         for cactus in cactus_list:
