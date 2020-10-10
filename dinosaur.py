@@ -56,8 +56,8 @@ class Dinosaur:
 
     def collide(self, cactus_list):
         for cactus in cactus_list:
-            if self.x < cactus.x + IMAGE_SIZE and self.x + IMAGE_SIZE > cactus.x \
-                    and self.y < cactus.y + IMAGE_SIZE and self.y + IMAGE_SIZE > cactus.y:
+            if self.x < cactus.x + cactus.width // 2 and self.x + IMAGE_SIZE // 2 > cactus.x \
+                    and self.y < cactus.y + cactus.height // 2 and self.y + IMAGE_SIZE // 2 > cactus.y:
                 return True
 
     def draw(self, win):

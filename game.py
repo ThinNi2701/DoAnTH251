@@ -4,6 +4,7 @@ from random import random
 
 from dinosaur import Dinosaur
 from cactus import Cactus
+from large_cactus import LargeCactus
 from constants import *
 
 floor_width = 30
@@ -24,7 +25,8 @@ class Game:
         self.dinosaurs = dinosaurs
 
         self.cactus_list = [Cactus(self.width, self.height // 2)]
-        self.cactus_spawn_rate = 0.005
+        self.cactus_spawn_rate = 0.02
+        self.scroll_speed = SCROLL_SPEED
         self.score = 0
         self.font = pygame.font.Font("assets/font/pixelmix.ttf", 35)
         self.generation_count = 1
@@ -34,6 +36,7 @@ class Game:
         self.cactus_list = [Cactus(self.width, self.height // 2)]
         self.score = 0
         self.generation_count += 1
+        self.scroll_speed = SCROLL_SPEED
 
     def draw(self):
         self.win.fill(BACKGROUND_COLOR)
@@ -81,19 +84,38 @@ class Game:
                     dinosaur.alive = False
             self.score += 1
 
-            if random() < self.cactus_spawn_rate:
-                self.cactus_list.append(Cactus(self.width, self.height // 2))
+            if self.score % 300 == 0:
+                self.scroll_speed += 1
+
+            if max(self.cactus_list, key=lambda cactus: cactus.x).x < WIDTH // 4 * 3 and random() < self.cactus_spawn_rate:
+                rand_spawn = random()
+                if rand_spawn < 0.1:
+                    self.cactus_list.append(LargeCactus(self.width, self.height // 2))
+                elif rand_spawn < 0.2:
+                    cactus = Cactus(self.width, self.height // 2)
+                    self.cactus_list.append(cactus)
+                    self.cactus_list.append(Cactus(self.width + cactus.width, self.height // 2))
+                elif rand_spawn < 0.3:
+                    cactus = Cactus(self.width, self.height // 2)
+                    self.cactus_list.append(cactus)
+                    self.cactus_list.append(Cactus(self.width + cactus.width * 2, self.height // 2))
+                elif rand_spawn < 0.4:
+                    cactus = Cactus(self.width, self.height // 2)
+                    self.cactus_list.append(cactus)
+                    self.cactus_list.append(Cactus(self.width + cactus.width * 4, self.height // 2))
+                else:
+                    self.cactus_list.append(Cactus(self.width, self.height // 2))
 
             for cactus in self.cactus_list:
-                cactus.move()
+                cactus.move(self.scroll_speed)
                 if cactus.y <= 0:
                     self.cactus_list.remove(cactus)
 
             if len([dino for dino in self.dinosaurs if dino.alive]) <= 0:
                 run = False
 
-            self.background1_x -= BACKGROUND_SCROLL_SPEED
-            self.background2_x -= BACKGROUND_SCROLL_SPEED
+            self.background1_x -= self.scroll_speed
+            self.background2_x -= self.scroll_speed
             if self.background1_x < - self.width:
                 self.background1_x = self.width
             if self.background2_x < - self.width:
