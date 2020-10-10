@@ -12,7 +12,7 @@ floor_image = pygame.transform.scale(pygame.image.load(os.path.join("assets/floo
 
 
 class Game:
-    def __init__(self):
+    def __init__(self, dinosaurs):
         self.width = WIDTH
         self.height = HEIGHT
         self.image_size = IMAGE_SIZE
@@ -21,7 +21,8 @@ class Game:
         pygame.display.set_caption("Genetic Dinosaurs")
         self.background1_x = 0
         self.background2_x = self.width
-        self.dinosaur = Dinosaur()
+        self.dinosaurs = dinosaurs
+
         self.cactus_list = [Cactus(self.width, self.height // 2)]
         self.cactus_spawn_rate = 0.005
         self.score = 0
@@ -36,9 +37,13 @@ class Game:
 
         for cactus in self.cactus_list:
             cactus.draw(self.win)
-        self.dinosaur.draw(self.win)
+        for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
+            dinosaur.draw(self.win)
         score_text = self.font.render("Score : " + str(self.score), True, (0, 0, 0))
-        self.win.blit(score_text, (self.width // 4 * 3, 10))
+        dinosaurs_left_text = self.font.render("Remaining dinosaurs : " +
+                                               str(len([dino for dino in self.dinosaurs if dino.alive])), True, (0, 0, 0))
+        self.win.blit(score_text, (10, 10))
+        self.win.blit(dinosaurs_left_text, (10, 60))
 
     def play(self):
         pygame.display.update()
@@ -52,15 +57,18 @@ class Game:
                     run = False
 
             keys = pygame.key.get_pressed()
-            if keys[pygame.K_SPACE]:
-                self.dinosaur.is_jumping = True
-            else:
-                if self.dinosaur.is_jumping and self.dinosaur.jump_count > 0:
-                    self.dinosaur.jump_count = -self.dinosaur.jump_count - 1
+            for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
+                #if keys[pygame.K_SPACE]:
+                #    dinosaur.is_jumping = True
+                #else:
+                #    if dinosaur.is_jumping and dinosaur.jump_count > 0:
+                #        dinosaur.jump_count = -dinosaur.jump_count - 1
 
+                dinosaur.move()
+                if dinosaur.collide(self.cactus_list):
+                    dinosaur.score = self.score
+                    dinosaur.alive = False
             self.score += 1
-
-            self.dinosaur.move()
 
             if random() < self.cactus_spawn_rate:
                 self.cactus_list.append(Cactus(self.width, self.height // 2))
@@ -68,9 +76,9 @@ class Game:
             for cactus in self.cactus_list:
                 cactus.move()
                 if cactus.y <= 0:
-                    del cactus
+                    self.cactus_list.remove(cactus)
 
-            if self.dinosaur.collide(self.cactus_list):
+            if len([dino for dino in self.dinosaurs if dino.alive]) <= 0:
                 run = False
 
             self.background1_x -= BACKGROUND_SCROLL_SPEED
@@ -87,5 +95,6 @@ class Game:
 
 
 if __name__ == "__main__":
-    game = Game()
+    dinosaur_number = 25
+    game = Game([Dinosaur() for x in range(dinosaur_number)])
     game.play()
