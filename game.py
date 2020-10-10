@@ -24,6 +24,8 @@ class Game:
         self.dinosaur = Dinosaur()
         self.cactus_list = [Cactus(self.width, self.height // 2)]
         self.cactus_spawn_rate = 0.005
+        self.score = 0
+        self.font = pygame.font.Font("assets/font/pixelmix.ttf", 35)
 
     def draw(self):
         self.win.fill(BACKGROUND_COLOR)
@@ -35,6 +37,8 @@ class Game:
         for cactus in self.cactus_list:
             cactus.draw(self.win)
         self.dinosaur.draw(self.win)
+        score_text = self.font.render("Score : " + str(self.score), True, (0, 0, 0))
+        self.win.blit(score_text, (self.width // 4 * 3, 10))
 
     def play(self):
         pygame.display.update()
@@ -52,7 +56,9 @@ class Game:
                 self.dinosaur.is_jumping = True
             else:
                 if self.dinosaur.is_jumping and self.dinosaur.jump_count > 0:
-                    self.dinosaur.jump_count = -self.dinosaur.jump_count
+                    self.dinosaur.jump_count = -self.dinosaur.jump_count - 1
+
+            self.score += 1
 
             self.dinosaur.move()
 
@@ -64,8 +70,8 @@ class Game:
                 if cactus.y <= 0:
                     del cactus
 
-            #if self.dinosaur.collide(self.cactus_list):
-             #   run = False
+            if self.dinosaur.collide(self.cactus_list):
+                run = False
 
             self.background1_x -= BACKGROUND_SCROLL_SPEED
             self.background2_x -= BACKGROUND_SCROLL_SPEED

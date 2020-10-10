@@ -26,9 +26,9 @@ class Dinosaur:
 
         if self.is_jumping:
             if self.jump_count >= -JUMP_COUNT:
-                self.y -= (self.jump_count * abs(self.jump_count)) * abs(self.jump_count)/100
-                if self.y > HEIGHT//2:
-                    self.y = HEIGHT//2
+                self.y -= (self.jump_count * abs(self.jump_count)) * abs(self.jump_count)/90
+                # if self.y > HEIGHT//2:
+                #    self.y = HEIGHT//2
                 self.jump_count -= 1
             else:
                 self.jump_count = JUMP_COUNT

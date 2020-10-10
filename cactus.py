@@ -17,4 +17,3 @@ class Cactus:
 
     def draw(self, win):
         win.blit(image, (self.x - IMAGE_SIZE // 2, self.y - IMAGE_SIZE // 2))
-
