@@ -4,6 +4,7 @@ from random import random
 
 from dinosaur import Dinosaur
 from cactus import Cactus
+from large_cactus import LargeCactus
 from constants import *
 
 floor_width = 30
@@ -12,7 +13,7 @@ floor_image = pygame.transform.scale(pygame.image.load(os.path.join("assets/floo
 
 
 class Game:
-    def __init__(self):
+    def __init__(self, dinosaurs):
         self.width = WIDTH
         self.height = HEIGHT
         self.image_size = IMAGE_SIZE
@@ -21,11 +22,21 @@ class Game:
         pygame.display.set_caption("Genetic Dinosaurs")
         self.background1_x = 0
         self.background2_x = self.width
-        self.dinosaur = Dinosaur()
+        self.dinosaurs = dinosaurs
+
         self.cactus_list = [Cactus(self.width, self.height // 2)]
-        self.cactus_spawn_rate = 0.005
+        self.cactus_spawn_rate = 0.02
+        self.scroll_speed = SCROLL_SPEED
         self.score = 0
         self.font = pygame.font.Font("assets/font/pixelmix.ttf", 35)
+        self.generation_count = 1
+
+    def reset(self, dinosaurs):
+        self.dinosaurs = dinosaurs
+        self.cactus_list = [Cactus(self.width, self.height // 2)]
+        self.score = 0
+        self.generation_count += 1
+        self.scroll_speed = SCROLL_SPEED
 
     def draw(self):
         self.win.fill(BACKGROUND_COLOR)
@@ -36,9 +47,16 @@ class Game:
 
         for cactus in self.cactus_list:
             cactus.draw(self.win)
-        self.dinosaur.draw(self.win)
+        for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
+            dinosaur.draw(self.win)
+
         score_text = self.font.render("Score : " + str(self.score), True, (0, 0, 0))
-        self.win.blit(score_text, (self.width // 4 * 3, 10))
+        self.win.blit(score_text, (10, 10))
+        dinosaurs_left_text = self.font.render("Remaining dinosaurs : " +
+                                               str(len([dino for dino in self.dinosaurs if dino.alive])), True, (0, 0, 0))
+        self.win.blit(dinosaurs_left_text, (10, 60))
+        generation_text = self.font.render("Generation " + str(self.generation_count), True, (0, 0, 0))
+        self.win.blit(generation_text, (10, 110))
 
     def play(self):
         pygame.display.update()
@@ -50,31 +68,54 @@ class Game:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     run = False
+                    return "end"
 
             keys = pygame.key.get_pressed()
-            if keys[pygame.K_SPACE]:
-                self.dinosaur.is_jumping = True
-            else:
-                if self.dinosaur.is_jumping and self.dinosaur.jump_count > 0:
-                    self.dinosaur.jump_count = -self.dinosaur.jump_count - 1
+            for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
+                #if keys[pygame.K_SPACE]:
+                #    dinosaur.is_jumping = True
+                #else:
+                #    if dinosaur.is_jumping and dinosaur.jump_count > 0:
+                #        dinosaur.jump_count = -dinosaur.jump_count - 1
 
+                dinosaur.move(self.cactus_list)
+                if dinosaur.collide(self.cactus_list):
+                    dinosaur.score = self.score
+                    dinosaur.alive = False
             self.score += 1
 
-            self.dinosaur.move()
+            if self.score % 300 == 0:
+                self.scroll_speed += 1
 
-            if random() < self.cactus_spawn_rate:
-                self.cactus_list.append(Cactus(self.width, self.height // 2))
+            if max(self.cactus_list, key=lambda cactus: cactus.x).x < WIDTH // 4 * 3 and random() < self.cactus_spawn_rate:
+                rand_spawn = random()
+                if rand_spawn < 0.1:
+                    self.cactus_list.append(LargeCactus(self.width, self.height // 2))
+                elif rand_spawn < 0.2:
+                    cactus = Cactus(self.width, self.height // 2)
+                    self.cactus_list.append(cactus)
+                    self.cactus_list.append(Cactus(self.width + cactus.width, self.height // 2))
+                elif rand_spawn < 0.3:
+                    cactus = Cactus(self.width, self.height // 2)
+                    self.cactus_list.append(cactus)
+                    self.cactus_list.append(Cactus(self.width + cactus.width * 2, self.height // 2))
+                elif rand_spawn < 0.4:
+                    cactus = Cactus(self.width, self.height // 2)
+                    self.cactus_list.append(cactus)
+                    self.cactus_list.append(Cactus(self.width + cactus.width * 4, self.height // 2))
+                else:
+                    self.cactus_list.append(Cactus(self.width, self.height // 2))
 
             for cactus in self.cactus_list:
-                cactus.move()
+                cactus.move(self.scroll_speed)
                 if cactus.y <= 0:
-                    del cactus
+                    self.cactus_list.remove(cactus)
 
-            if self.dinosaur.collide(self.cactus_list):
+            if len([dino for dino in self.dinosaurs if dino.alive]) <= 0:
                 run = False
 
-            self.background1_x -= BACKGROUND_SCROLL_SPEED
-            self.background2_x -= BACKGROUND_SCROLL_SPEED
+            self.background1_x -= self.scroll_speed
+            self.background2_x -= self.scroll_speed
             if self.background1_x < - self.width:
                 self.background1_x = self.width
             if self.background2_x < - self.width:
@@ -83,9 +124,8 @@ class Game:
             self.draw()
             pygame.display.update()
 
-        pygame.quit()
-
 
 if __name__ == "__main__":
-    game = Game()
+    dinosaur_number = 25
+    game = Game([Dinosaur() for x in range(dinosaur_number)])
     game.play()
