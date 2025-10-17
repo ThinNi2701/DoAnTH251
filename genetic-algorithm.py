@@ -33,20 +33,29 @@ class GeneticAlgorithm:
         population = self.generate_population(self.population_size)
         iterations_count = 0
         game = Game(population)
+        # run initial game and compute the best score so far
         exit_value = game.play()
+        scores = [dino.score for dino in population]
+        cumulative_best = max(scores) if scores else 0
 
         while exit_value != "end":
+            scores = [dino.score for dino in population]
+            # update cumulative best (highest score seen from initial population to now)
+            if scores:
+                generation_best = max(scores)
+                cumulative_best = max(cumulative_best, generation_best)
             new_population = []
             for i in range(self.population_size):
-                # we choose 2 parents with weights equals to scores
-                parents = random.choices(population, weights=map(lambda x: x.score, population), k=2)
+                # choose 2 parents; use score+1 as weight to avoid all-zero weights
+                weights = [d.score + 1 for d in population]
+                parents = random.choices(population, weights=weights, k=2)
                 child = self.cross_over(parents[0], parents[1])
                 if random.random() < self.mutation_rate:
                     child = self.mutate(child)
                 new_population.append(child)
             population = new_population
             iterations_count += 1
-            game.reset(population)
+            game.reset(population, cumulative_best)
             exit_value = game.play()
 
 pygame.quit()

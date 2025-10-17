@@ -6,7 +6,7 @@ from dinosaur import Dinosaur
 from cactus import Cactus
 from large_cactus import LargeCactus
 from constants import *
-
+best_score = 0
 floor_width = 30
 floor_image = pygame.transform.scale(pygame.image.load(os.path.join("assets/floor-1.png")),
                                      (WIDTH, floor_width))
@@ -30,13 +30,15 @@ class Game:
         self.score = 0
         self.font = pygame.font.Font("assets/font/pixelmix.ttf", 35)
         self.generation_count = 1
+        self.best_score = 0
 
-    def reset(self, dinosaurs):
+    def reset(self, dinosaurs, best_score):
         self.dinosaurs = dinosaurs
         self.cactus_list = [Cactus(self.width, self.height // 2)]
         self.score = 0
         self.generation_count += 1
         self.scroll_speed = SCROLL_SPEED
+        self.best_score = best_score
 
     def draw(self):
         self.win.fill(BACKGROUND_COLOR)
@@ -57,6 +59,9 @@ class Game:
         self.win.blit(dinosaurs_left_text, (10, 60))
         generation_text = self.font.render("Generation " + str(self.generation_count), True, (0, 0, 0))
         self.win.blit(generation_text, (10, 110))
+        
+        best_score_text = self.font.render("Best Score: " + str(self.best_score), True, (0, 0, 0))
+        self.win.blit(best_score_text, (10, 160))
 
     def play(self):
         pygame.display.update()
@@ -72,9 +77,9 @@ class Game:
 
             keys = pygame.key.get_pressed()
             for dinosaur in [dino for dino in self.dinosaurs if dino.alive]:
-                #if keys[pygame.K_SPACE]:
+                # if keys[pygame.K_SPACE]:
                 #    dinosaur.is_jumping = True
-                #else:
+                # else:
                 #    if dinosaur.is_jumping and dinosaur.jump_count > 0:
                 #        dinosaur.jump_count = -dinosaur.jump_count - 1
 
